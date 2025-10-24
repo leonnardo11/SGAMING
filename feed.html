@@ -5,7 +5,8 @@
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>INDEX</title>
+  <title>FEED - SGAMING</title>
+  <link rel="icon" href="imagens/profile.png">
   <link rel="stylesheet" href="styles/index.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -16,7 +17,7 @@
     <div class="content">
       <h1 class="animate__animated animate__backInLeft">SGAMING</h1>
       <div class="dropdown animate__animated animate__backInRight">
-        <p id="user"></p>
+        <p id="user" aria-live="polite"></p>
         <div class="dropdown-content">
           <p onclick="logout()">Deslogar</p>
         </div>
@@ -28,14 +29,14 @@
       <div class="textarea">
         <form id="form">
           <div>
-            <textarea name="textbox" id="textbox" cols="30" rows="10" placeholder="no que você esta pensando?" minlength="1" maxlength="2000"></textarea>
-            <input type="file" id="arquivo" />
+            <textarea name="textbox" id="textbox" cols="30" rows="10" placeholder="No que você está pensando?" minlength="1" maxlength="2000" aria-label="Digite seu post"></textarea>
+            <input type="file" id="arquivo" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,audio/mpeg,audio/ogg" />
 
           </div>
         </form>
         <div class="buttonsForm">
-        <button type="button" form="form" onclick="postData()">Enviar</button>
-        <button id="myBtn">Desenhar</button>
+        <button type="button" form="form" onclick="postData()" aria-label="Enviar post">Enviar</button>
+        <button id="myBtn" type="button" aria-haspopup="dialog" aria-controls="myModal">Desenhar</button>
         </div>
         
       </div>
@@ -43,13 +44,13 @@
       
 
       <!-- The Modal -->
-      <div id="myModal" class="modal">
+      <div id="myModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="draw-title">
         <!-- Modal content -->
         <div class="modal-content">
-          <span class="close">&times;</span>
+          <button class="close" aria-label="Fechar">&times;</button>
           <div id="show-display" class="hidden">
             <div id="toolbar">
-                <h1>Faça o seu Desenho</h1>
+                <h1 id="draw-title">Faça o seu Desenho</h1>
                 <canvas id="drawing-board" width="900" height="500"></canvas>
                 <div class="formButtons">
                   <button id="clear" class="buttonDraw">Limpar</button>

@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="styles/register.css" />
     <script src="scripts/auth.js"></script>
     <title>CADASTRAR - SGAMING</title>
+    <link rel="icon" href="imagens/profile.png">
   </head>
   <body>
     <main>
@@ -28,13 +29,13 @@
             <table>
               <tr>
                 <td class="animate__animated animate__backInLeft">
-                  <img src="imagens/uil_game-structure.png" alt="" />
+                  <img src="imagens/uil_game-structure.png" alt="Ícone de controle de jogo" />
                   <p>COMPARTILHE SUAS MELHORES JOGADAS</p>
                 </td>
               </tr>
               <tr>
                 <td class="animate__animated animate__backInLeft">
-                  <img src="imagens/Icones.png" alt="" srcset="" />
+                  <img src="imagens/Icones.png" alt="Ícones sociais de games" srcset="" />
                   <p>ENCONTRE NOVOS PARCEIROS PARA SUAS JOGATINAS</p>
                 </td>
               </tr>
@@ -48,37 +49,37 @@
                   <p class="animate__animated animate__fadeIn">Criar conta</p>
               </div>
                 <div class="login-body">
-                    <form>
+                    <form aria-label="Formulário de cadastro" autocomplete="on">
                       <fieldset>
                         <label for="name">Nome</label>
-                        <input type="name" name="name" id="name" minlength="3" maxlength="50" placeholder="Insira o seu nome..." required>
+                        <input type="text" name="name" id="name" minlength="3" maxlength="50" placeholder="Insira o seu nome..." autocomplete="name" required>
                         <label for="email">Email</label>
-                        <input type="email" name="email" id="email" minlength="1" maxlength="50" placeholder="Insira o seu email..." required>
+                        <input type="email" name="email" id="email" minlength="1" maxlength="50" placeholder="Insira o seu email..." autocomplete="email" required>
                       </fieldset>
 
                       <fieldset>
                         <div>
                           <label for="password">Senha</label>
-                          <input type="password" name="password" id="password" placeholder="Insira uma senha com no min 6 caracteres" required>
+                          <input type="password" name="password" id="password" placeholder="Insira uma senha com no min 6 caracteres" autocomplete="new-password" required>
                         </div>
                         <div>
-                          <label for="password">Confirme sua senha</label>
-                          <input type="password" name="confirm-pass" id="confirm-pass" placeholder="confirme sua senha" required>
+                          <label for="confirm-pass">Confirme sua senha</label>
+                          <input type="password" name="confirm-pass" id="confirm-pass" placeholder="confirme sua senha" autocomplete="new-password" required>
                         </div>
                       </fieldset>
 
                       <fieldset>
                         <div>
                           <label for="cpf">CPF</label>
-                        <input type="text" name="cpf" id="cpf" pattern="(\d{3}\.?\d{3}\.?\d{3}-?\d{2})|(\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2})" title="FORMATO xxx.xxx.xxx-xx" placeholder="Insira um CPF no FORMATO xxx.xxx.xxx-xx" maxlength="14" OnKeyPress="formatar('###.###.###-##', this)" required>
+                        <input type="text" name="cpf" id="cpf" pattern="(\d{3}\.?\d{3}\.?\d{3}-?\d{2})|(\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2})" title="FORMATO xxx.xxx.xxx-xx" placeholder="Insira um CPF no FORMATO xxx.xxx.xxx-xx" maxlength="14" onkeypress="formatar('###.###.###-##', this)" required>
                         </div>
                         <div>
                           <label for="telephone">Telefone</label>
-                          <input type="text" name="telephone" id="telephone" placeholder="Insira seu telefone"  maxlength="13" OnKeyPress="formatar('## ####-#####', this)" >
+                          <input type="text" name="telephone" id="telephone" placeholder="Insira seu telefone"  maxlength="13" onkeypress="formatar('## ####-#####', this)" >
                         </div>
                       </fieldset>
                             
-                        <button type="button" onclick="register();">Cadastrar</button>
+                        <button type="button" onclick="register();" aria-label="Cadastrar">Cadastrar</button>
                     </form>
                     <a href="index.html">Já tenho uma conta</a>
           </div>
