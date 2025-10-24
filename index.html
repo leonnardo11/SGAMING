@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="styles/login.css" />
     <script src="scripts/auth.js"></script>
     <title>LOGIN - SGAMING</title>
+    <link rel="icon" href="imagens/profile.png">
   </head>
   <body>
     <main>
@@ -21,13 +22,13 @@
             <table>
                 <tr>
                   <td class="animate__animated animate__backInLeft">
-                    <img src="imagens/uil_game-structure.png" alt="" />
+                    <img src="imagens/uil_game-structure.png" alt="Ícone de controle de jogo" />
                     <p>COMPARTILHE SUAS MELHORES JOGADAS</p>
                   </td>
                 </tr>
                 <tr>
                   <td class="animate__animated animate__backInLeft">
-                    <img src="imagens/Icones.png" alt="" srcset="" />
+                    <img src="imagens/Icones.png" alt="Ícones sociais de games" srcset="" />
                     <p>ENCONTRE NOVOS PARCEIROS PARA SUAS JOGATINAS</p>
                   </td>
                 </tr>
@@ -41,12 +42,12 @@
                   <p>LOGIN</p>
               </div>
                 <div class="login-body">
-                    <form>
+                    <form aria-label="Formulário de login" autocomplete="on">
                             <label for="email">Email</label>
-                            <input type="email" name="email" id="email" placeholder="Digite o seu email de cadastro" required>
+                            <input type="email" name="email" id="email" placeholder="Digite o seu email de cadastro" autocomplete="email" required>
                             <label for="password">Senha</label>
-                            <input type="password" name="password" id="password" placeholder="Digite a sua senha" required>
-                        <button type="button" onclick="login();">Entrar</button>
+                            <input type="password" name="password" id="password" placeholder="Digite a sua senha" autocomplete="current-password" required>
+                        <button type="button" onclick="login();" aria-label="Entrar">Entrar</button>
                     </form>
                     <a href="register.html">Não tenho uma conta</a>
           </div>

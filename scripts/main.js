@@ -5,22 +5,43 @@ if (sessionStorage.getItem("token") == null) {
     icon: "error",
     confirmButtonText: "Ok",
   }).then(function () {
-    window.location = "index.html";
+    window.location = "/index.html";
   });
 }
 
-let userLogado = JSON.parse(sessionStorage.getItem("userLogado"));
-const HTML = document.getElementById("user");
-HTML.innerHTML = `Oi ${userLogado.name}`;
+const userLogadoRaw = sessionStorage.getItem("userLogado");
+let userLogado = null;
+try { userLogado = JSON.parse(userLogadoRaw); } catch (e) { userLogado = null; }
+const userEl = document.getElementById("user");
+if (userEl && userLogado && userLogado.name) {
+  userEl.textContent = `Oi ${userLogado.name}`;
+}
 
 
 
+
+const ALLOWED_MIME_TYPES = [
+  'image/png', 'image/jpeg', 'image/webp', 'image/gif',
+  'video/mp4', 'video/webm',
+  'audio/mpeg', 'audio/ogg'
+];
+const MAX_FILE_SIZE_MB = 10; // limite de 10MB
+
+function escapeHtml(unsafe) {
+  if (typeof unsafe !== 'string') return '';
+  return unsafe
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
 
 function postData() {
   let textbox = document.getElementById("textbox");
   let posts = JSON.parse(localStorage.getItem("posts")) || [];
   let file = document.getElementById("arquivo").files[0];
-  if (textbox.value.match(/^\s+$/) !== null || textbox.value <= 0) {
+  if (!textbox || textbox.value.trim().length === 0) {
     Swal.fire({
       title: "Error!",
       text: "Você precisa digitar algo para postar.",
@@ -28,6 +49,27 @@ function postData() {
       confirmButtonText: "Ok",
     });
   } else if (file) {
+    // valida tamanho
+    const fileSizeMb = file.size / (1024 * 1024);
+    if (fileSizeMb > MAX_FILE_SIZE_MB) {
+      Swal.fire({
+        title: "Arquivo grande",
+        text: `O arquivo deve ter no máximo ${MAX_FILE_SIZE_MB}MB.`,
+        icon: "error",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
+    // valida tipo
+    if (!ALLOWED_MIME_TYPES.includes(file.type)) {
+      Swal.fire({
+        title: "Tipo não suportado",
+        text: "Tipos permitidos: imagens (PNG, JPG, WEBP, GIF), vídeos (MP4, WEBM) e áudios (MP3, OGG).",
+        icon: "error",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     //se o usuario tiver selecionado uma imagem para postar
     let reader = new FileReader(); //cria um leitor de arquivos
     reader.readAsDataURL(file); //le o arquivo
@@ -67,67 +109,78 @@ function getPostData() {
       feed.innerHTML += `  
       <div class="poster"> 
       <div class="header"> 
-        <img src="imagens/profile.png" alt="" > 
+        <img src="imagens/profile.png" alt="Avatar do usuário" > 
         <div class="text"> 
-          <p>${poster.user} <span>${poster.date}</span></p> 
+          <p>${escapeHtml(poster.user)} <span>${poster.date}</span></p> 
           <p>São Paulo - SP</p>
         </div> 
       </div> 
       <div class="content"> 
-        <p>${poster.contentText}</p> 
+        <p>${escapeHtml(poster.contentText)}</p> 
       </div> 
   </div>`;
-    } else if (poster.file.includes("data:image/png;base64")) {
+    } else if (poster.file.startsWith("data:image/")) {
       feed.innerHTML += `  
       <div class="poster"> 
       <div class="header"> 
-        <img src="imagens/profile.png" alt="" > 
+        <img src="imagens/profile.png" alt="Avatar do usuário" > 
         <div class="text"> 
-          <p>${poster.user} <span>${poster.date}</span></p> 
+          <p>${escapeHtml(poster.user)} <span>${poster.date}</span></p> 
           <p id="x"></p>
         </div> 
       </div> 
       <div class="content"> 
-        <p>${poster.contentText}</p> 
-        <img src="${poster.file}" alt="" >
+        <p>${escapeHtml(poster.contentText)}</p> 
+        <img src="${poster.file}" alt="Imagem postada por ${escapeHtml(poster.user)}" >
         </div> 
   </div>`;
     } else if (
-      poster.file.includes("data:video/mp4;base64")) {
+      poster.file.startsWith("data:video/")) {
       feed.innerHTML += `  
       <div class="poster"> 
       <div class="header"> 
-        <img src="imagens/profile.png" alt="" > 
+        <img src="imagens/profile.png" alt="Avatar do usuário" > 
         <div class="text"> 
-          <p>${poster.user} <span>${poster.date}</span></p> 
+          <p>${escapeHtml(poster.user)} <span>${poster.date}</span></p> 
           <p id="position">São Paulo - SP</p>
         </div> 
       </div> 
       <div class="content"> 
-        <p>${poster.contentText}</p> 
-        <video controls>
-           <source src="${poster.file}" type="video/mp4">
-  
-        </video>
+        <p>${escapeHtml(poster.contentText)}</p> 
+        <video controls src="${poster.file}"></video>
         </div>
   </div>`;
     } else if (
-      poster.file.includes("data:audio/mpeg")) {
+      poster.file.startsWith("data:audio/")) {
       feed.innerHTML += `  
       <div class="poster"> 
       <div class="header"> 
-        <img src="imagens/profile.png" alt="" > 
+        <img src="imagens/profile.png" alt="Avatar do usuário" > 
         <div class="text"> 
-          <p>${poster.user} <span>${poster.date}</span></p> 
+          <p>${escapeHtml(poster.user)} <span>${poster.date}</span></p> 
           <p>São Paulo - SP</p>
         </div> 
       </div> 
       <div class="content"> 
-        <p>${poster.contentText}</p> 
-        <audio controls>
-          <source src="${poster.file}" type="audio/mpeg">
-         </audio>
+        <p>${escapeHtml(poster.contentText)}</p> 
+        <audio controls src="${poster.file}"></audio>
         </div>
+  </div>`;
+    } else {
+      // fallback: oferece download do anexo se o tipo for desconhecido
+      feed.innerHTML += `  
+      <div class="poster"> 
+      <div class="header"> 
+        <img src="imagens/profile.png" alt="Avatar do usuário" > 
+        <div class="text"> 
+          <p>${escapeHtml(poster.user)} <span>${poster.date}</span></p> 
+          <p>São Paulo - SP</p>
+        </div> 
+      </div> 
+      <div class="content"> 
+        <p>${escapeHtml(poster.contentText)}</p> 
+        <a href="${poster.file}" download>Baixar anexo</a>
+      </div> 
   </div>`;
     }
   });
@@ -155,14 +208,16 @@ window.onclick = function(event) {
 
 const gCanvas = document.querySelector('#drawing-board');
 const toolbar = document.getElementById('toolbar');
-const gCtx = gCanvas.getContext('2d');
+const gCtx = gCanvas ? gCanvas.getContext('2d') : null;
 
 
-toolbar.addEventListener('click', e => {
+if (toolbar && gCanvas && gCtx) {
+  toolbar.addEventListener('click', e => {
     if (e.target.id === 'clear') {
-        gCtx.clearRect(0, 0, gCanvas.width, gCanvas.height);
+      gCtx.clearRect(0, 0, gCanvas.width, gCanvas.height);
     }
-});
+  });
+}
 
 
 function onMouseDown(e) {
@@ -173,7 +228,9 @@ function onMouseDown(e) {
 
 function onMouseMove(e) {
     e.preventDefault();
-    gCtx.fillRect(e.offsetX - 4, e.offsetY - 4, 8, 8);
+    if (gCtx) {
+      gCtx.fillRect(e.offsetX - 4, e.offsetY - 4, 8, 8);
+    }
 }
 
 function onMouseUp(e) {
@@ -184,6 +241,7 @@ function onMouseUp(e) {
 }
 
 function onSave() {
+    if (!gCanvas) return;
     gCanvas.toBlob((blob) => {
         const timestamp = Date.now().toString();
         const a = document.createElement('a');
@@ -197,11 +255,19 @@ function onSave() {
 }
 
 
-gCanvas.addEventListener('mousedown', onMouseDown);
-document.querySelector('#save').addEventListener('click', onSave);
+if (gCanvas) {
+  gCanvas.addEventListener('mousedown', onMouseDown);
+}
+const saveBtn = document.querySelector('#save');
+if (saveBtn) {
+  saveBtn.addEventListener('click', onSave);
+}
 
 
-textbox.addEventListener("keydown", autosize);
+const textboxEl = document.getElementById("textbox");
+if (textboxEl) {
+  textboxEl.addEventListener("keydown", autosize);
+}
 function autosize() {
   //autosize para o textbox
   var el = this;
@@ -214,7 +280,6 @@ function autosize() {
 document.addEventListener("readystatechange", () => {
   if (document.readyState == "complete") {
     getPostData();
-    Geolocation();
   }
 });
 

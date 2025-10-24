@@ -1,5 +1,5 @@
-if(sessionStorage.getItem('token') != null){ 
-  window.location.href = "feed.html";
+if (sessionStorage.getItem('token') != null) {
+  window.location.href = "/feed.html";
 }
 
 
@@ -22,8 +22,23 @@ function register() {
   var tel = document.getElementById("telephone");
   var upperCaseLetters = /[A-Z]/g;
   var numbers = /[0-9]/g;
+  var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-  if (pw.value.length < 6) {
+  if (!name.value || name.value.trim().length < 3) {
+    Swal.fire({
+      title: 'Error!',
+      text: 'Informe um nome válido (mín. 3 caracteres).',
+      icon: 'error',
+      confirmButtonText: 'Ok'
+    })
+  } else if (!emailRegex.test(email.value)) {
+    Swal.fire({
+      title: 'Error!',
+      text: 'Informe um e-mail válido.',
+      icon: 'error',
+      confirmButtonText: 'Ok'
+    })
+  } else if (pw.value.length < 6) {
     Swal.fire({
       title: 'Error!',
       text: 'Sua senha deve conter no mínimo 6 caracteres.',
@@ -54,6 +69,17 @@ function register() {
     })
   } else {
     let user = JSON.parse(localStorage.getItem("user")) || []; //pega o array de usuarios do localStorage e se não existir cria um novo array vazio para o usuario logar no sistema
+    // impedir e-mails duplicados
+    const exists = user.some(u => (u.email || '').toLowerCase() === email.value.toLowerCase());
+    if (exists) {
+      Swal.fire({
+        title: 'Error!',
+        text: 'Já existe uma conta com este e-mail.',
+        icon: 'error',
+        confirmButtonText: 'Ok'
+      })
+      return;
+    }
     user.push({
       id: user.length + 1, //adiciona um id ao usuario
       name: name.value, //adiciona o nome do usuario
@@ -70,8 +96,8 @@ function register() {
       icon: 'success',
       confirmButtonText: 'Ok'
     }).then(() => {
-      window.location = "/index.html";
-  });
+      window.location = "/feed.html";
+    });
   }
 }
 
@@ -88,17 +114,16 @@ function login() {
     pw: "", //adiciona a senha do usuario validado para ser salvo no localStorage
   };
 
-  user = JSON.parse(localStorage.getItem("user")); //pega o array de usuarios do localStorage e se não existir cria um novo array vazio para o usuario logar no sistema
-  user.forEach((item) => { //percorre o array de usuarios do localStorage e verifica se o email e senha digitados pelo usuario são iguais aos do localStorage
-    if (email.value == item.email && pw.value == item.password) { //verifica se o email e a senha são iguais aos dos usuarios cadastrados no localStorage e armazena os dados do usuario validado no objeto userValid
-      userValid = {
-        id: item.id,
-        name: item.name,
-        email: item.email,
-        pw: item.password,
-      };
-    }
-  });
+  user = JSON.parse(localStorage.getItem("user")) || []; //pega o array de usuarios do localStorage e se não existir cria um novo array vazio para o usuario logar no sistema
+  const match = user.find(item => item.email === email.value && item.password === pw.value);
+  if (match) {
+    userValid = {
+      id: match.id,
+      name: match.name,
+      email: match.email,
+      pw: match.password,
+    };
+  }
 
   if (email.value == "" && pw.value == "") { //verifica se o email e a senha estão vazios e retorna um alerta
     Swal.fire({
@@ -107,12 +132,12 @@ function login() {
       icon: 'error',
       confirmButtonText: 'Ok'
     })
-  } else {//se não estiverem vazios entra no if abaixo
+  } else { //se não estiverem vazios entra no if abaixo
     if (email.value == userValid.email && pw.value == userValid.pw) { //verifica se o email e a senha são iguais aos dos usuarios cadastrados no localStorage e armazena os dados do usuario validado no objeto userValid
-      window.location.href = "/feed.html"; //se o usuario estiver correto redireciona para a pagina de feed
       let token = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15); //gera um token aleatorio
       sessionStorage.setItem("token", token); //salva o token no sessionStorage
       sessionStorage.setItem("userLogado", JSON.stringify(userValid)); //salva o usuario logado no sessionStorage como um objeto
+      window.location.href = "/feed.html"; //redireciona para a página de feed
     } else {
       Swal.fire({
         title: 'Error!',
